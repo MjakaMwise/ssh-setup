@@ -227,8 +227,11 @@ server_remove_key() {
     _server_copy_file || return 0
 
     # The new file is written next to the old one and then takes its place, so
-    # there is never a half-written key file.
-    if ! { new="$(mktemp "$ak.new-XXXXXX")" && sed "${lineno}d" "$ak" > "$new" && mv -f "$new" "$ak"; } 2>/dev/null; then
+    # there is never a half-written key file. When the key file is a link, that
+    # is the file behind it.
+    local file
+    file="$(readlink -f "$ak" 2>/dev/null)" || file="$ak"
+    if ! { new="$(mktemp "$file.new-XXXXXX")" && sed "${lineno}d" "$ak" > "$new" && mv -f "$new" "$file"; } 2>/dev/null; then
         if [ -n "$new" ]; then rm -f "$new"; fi
         ui_msg "Remove key" "The key could not be removed, $ak is unchanged. Is the disk full?"
         return 0

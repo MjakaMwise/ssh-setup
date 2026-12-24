@@ -241,6 +241,12 @@ test_remove() {
     check "remove from a Windows file" not can_login old
     check "remove from a Windows file: the other one stays" can_login new
 
+    printf '%s\n%s\n' "$(public old)" "$(public new)" | server_file
+    as bob "mv .ssh/authorized_keys .ssh/shared; ln -s shared .ssh/authorized_keys"; remove_key 1 y
+    check "remove from a linked file: the link stays" test -L "$FILE"
+    check "remove from a linked file: the key is gone from the file behind it" not grep -q old@laptop /home/bob/.ssh/shared
+    check "remove from a linked file: the other key still logs in" can_login new
+
     printf '%s\n%s\n' "$(public old)" "$(without_name old) second" | server_file; remove_key 1 y
     check "the same key is there twice: the tool says it can still log in" says "still"
 
