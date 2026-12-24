@@ -200,23 +200,3 @@ ui_drop_input() {
     if [ "${BASH_VERSINFO[0]}" -lt 4 ]; then wait=1; fi     # macOS: whole seconds only
     while IFS= read -r -s -t "$wait" -n 1000 _; do :; done
 }
-
-ui_input_secret() {
-    local title="$1" prompt="$2"
-    case "$UI_BACKEND" in
-        whiptail|dialog)
-            local h w
-            read -r h w <<<"$(_ui_dims)"
-            "$UI_BACKEND" --title "$title" --passwordbox "$prompt" 10 "$w" \
-                3>&1 1>&2 2>&3
-            ;;
-        plain)
-            echo "" >&2
-            echo "== $title ==" >&2
-            local reply
-            read -r -s -p "$prompt: " reply || true
-            echo "" >&2
-            echo "$reply"
-            ;;
-    esac
-}
