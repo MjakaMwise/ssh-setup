@@ -26,12 +26,19 @@ main() {
         echo "ssh-keygen not found — please install openssh-client first." >&2
         exit 1
     fi
+    # With sudo the files could end up in the home folder of somebody else and
+    # belong to root. The SSH server refuses such a key file.
+    if [ "$(id -u)" -eq 0 ] && ! [ -O "$HOME" ]; then
+        echo "You are root, but the home folder $HOME belongs to another user." >&2
+        echo "Run this tool as the user who will log in, without sudo." >&2
+        exit 1
+    fi
 
     while true; do
         local choice
         choice="$(ui_menu "SSH Setup" "What do you want to do?" \
-            client "Client setup — generate a key & copy it" \
-            server "Server setup — paste a key & manage authorized_keys" \
+            client "Client setup - generate a key and show it" \
+            server "Server setup - paste a key, manage authorized_keys" \
             exit   "Exit")" || break
 
         case "$choice" in
@@ -41,7 +48,7 @@ main() {
         esac
     done
 
-    clear 2>/dev/null || true
+    ui_clear
     echo "Bye."
 }
 
