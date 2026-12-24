@@ -1,0 +1,2 @@
+# bash cannot run scripts with Windows line breaks
+*.sh text eol=lf
